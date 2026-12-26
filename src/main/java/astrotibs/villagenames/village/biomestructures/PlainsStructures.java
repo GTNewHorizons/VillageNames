@@ -1470,7 +1470,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
         
-    	private int averageGroundLevel = -1;
     	
         public PlainsAccessory1() {}
 
@@ -2022,7 +2021,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsAnimalPen3() {}
 
@@ -2267,7 +2265,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsArmorerHouse1() {}
 
@@ -2529,7 +2526,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsBigHouse1() {}
 
@@ -2817,7 +2813,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsButcherShop1() {}
 
@@ -3162,7 +3157,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsButcherShop2() {}
 
@@ -3562,7 +3556,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsCartographer1() {}
 
@@ -3863,7 +3856,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsFisherCottage1() {}
 
@@ -4194,7 +4186,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsFletcherHouse1() {}
 
@@ -4564,7 +4555,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsLargeFarm1() {}
 
@@ -4804,7 +4794,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsLibrary1() {}
         
@@ -5161,7 +5150,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsLibrary2() {}
         
@@ -5517,7 +5505,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsMasonsHouse1() {}
         
@@ -5842,7 +5829,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsMediumHouse1() {}
         
@@ -6317,7 +6303,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsMediumHouse2() {}
         
@@ -6676,7 +6661,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsMeetingPoint4() {}
         
@@ -7070,7 +7054,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsMeetingPoint5() {}
         
@@ -7378,7 +7361,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsShepherdsHouse1() {}
 
@@ -7760,7 +7742,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsSmallFarm1() {}
 
@@ -7964,7 +7945,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsSmallHouse1() {}
 
@@ -8263,7 +8243,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsSmallHouse2() {}
 
@@ -8556,7 +8535,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsSmallHouse3() {}
 
@@ -8856,7 +8834,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsSmallHouse4() {}
 
@@ -9153,7 +9130,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsSmallHouse5() {}
 
@@ -9551,7 +9527,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsSmallHouse6() {}
 
@@ -9872,7 +9847,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsSmallHouse7() {}
 
@@ -10189,7 +10163,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsSmallHouse8() {}
 
@@ -10506,7 +10479,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsStable1() {}
 
@@ -10877,7 +10849,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsStable2() {}
 
@@ -11203,7 +11174,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsTannery1() {}
 
@@ -11533,7 +11503,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsTemple3() {}
 
@@ -11844,7 +11813,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsTemple4() {}
 
@@ -12160,7 +12128,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsToolSmith1() {}
 
@@ -12442,7 +12409,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsWeaponsmith1() {}
 
@@ -12823,7 +12789,6 @@ public class PlainsStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
     	
-    	private int averageGroundLevel = -1;
     	
         public PlainsStreetDecor1() {}
 

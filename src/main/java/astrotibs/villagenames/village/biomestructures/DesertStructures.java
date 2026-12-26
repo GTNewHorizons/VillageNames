@@ -9764,12 +9764,12 @@ public class DesertStructures
         {
             StructureBoundingBox structureboundingbox = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, 0, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             // Structure on the other side of the street
-            StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH, STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, coordBaseMode);
+            StructureBoundingBox structureBBOtherSide = StructureVillageVN.getOtherSideOfRoadBox(x, y, z, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             
             return canVillageGoDeeper(structureboundingbox)
             		&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
             		&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
-            		? new DesertStreetSubstitute1(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
+            		? StructureVillageVN.withOtherSide(new DesertStreetSubstitute1(villagePiece, componentType, random, structureboundingbox, coordBaseMode), structureBBOtherSide) : null;
         }
         
         
@@ -9962,12 +9962,12 @@ public class DesertStructures
         {
             StructureBoundingBox structureboundingbox = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, 0, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             // Structure on the other side of the street
-            StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH, STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, coordBaseMode);
+            StructureBoundingBox structureBBOtherSide = StructureVillageVN.getOtherSideOfRoadBox(x, y, z, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             
             return canVillageGoDeeper(structureboundingbox)
             		&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
             		&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
-            		? new DesertStreetSubstitute2(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
+            		? StructureVillageVN.withOtherSide(new DesertStreetSubstitute2(villagePiece, componentType, random, structureboundingbox, coordBaseMode), structureBBOtherSide) : null;
         }
         
         
@@ -10158,12 +10158,12 @@ public class DesertStructures
         {
             StructureBoundingBox structureboundingbox = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, 0, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             // Structure on the other side of the street
-            StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH, STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, coordBaseMode);
+            StructureBoundingBox structureBBOtherSide = StructureVillageVN.getOtherSideOfRoadBox(x, y, z, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             
             return canVillageGoDeeper(structureboundingbox)
             		&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
             		&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
-            		? new DesertStreetSubstitute3(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
+            		? StructureVillageVN.withOtherSide(new DesertStreetSubstitute3(villagePiece, componentType, random, structureboundingbox, coordBaseMode), structureBBOtherSide) : null;
         }
         
         

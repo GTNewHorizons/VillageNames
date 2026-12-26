@@ -2,6 +2,7 @@ package astrotibs.villagenames.village;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -81,6 +82,21 @@ import net.minecraftforge.event.terraingen.BiomeEvent;
 public class StructureVillageVN
 {
 	public static final int VILLAGE_RADIUS_BUFFER = 112;
+	/** The most the ground may differ under one building. */
+	public static final int MAX_SLOPE = 8;
+	
+	private static final Map<String, Integer> DOOR_POSITIONS = new HashMap<String, Integer>();
+	static
+	{
+		DOOR_POSITIONS.put("ComponentBankerHome", 1);        // Thaumcraft
+		DOOR_POSITIONS.put("ComponentWizardTower", 3);       // Thaumcraft
+		DOOR_POSITIONS.put("ComponentToolWorkshop", 3);      // Tinkers' Construct
+		DOOR_POSITIONS.put("ComponentVillageApothecary", 1); // Witchery
+		DOOR_POSITIONS.put("ComponentVillageWitchHut", 1);   // Witchery
+		DOOR_POSITIONS.put("ComponentVillageBeeHouse", 2);   // Forestry
+		DOOR_POSITIONS.put("VillageComponentPhotoshop", 3);  // Witching Gadgets
+	}
+	
 	
 	// Indexed by [orientation][horizIndex]
 	// 0=fore-facing (away from you); 1=right-facing; 2=back-facing (toward you); 3=left-facing
@@ -397,6 +413,18 @@ public class StructureVillageVN
             		structurecomponent = new StructureVillageVN.DecorTorch(start, componentType, random, decorTorchBB, coordBaseMode);
             	}
             	
+            	if (!isAreaFree(components, getBuildArea(structurecomponent), false, isModBuilding(structurecomponent)))
+            	{
+            		// It was already counted towards the limit of its kind
+            		StructureVillagePieces.PieceWeight kind = start.structVillagePieceWeight;
+            		if (!(structurecomponent instanceof DecorTorch) && kind != null)
+            		{
+            			--kind.villagePiecesSpawned;
+            			if (!start.structureVillageWeightedPieceList.contains(kind)) {start.structureVillageWeightedPieceList.add(kind);}
+            		}
+            		return null;
+            	}
+            	
                 int medianX = (structurecomponent.getBoundingBox().minX + structurecomponent.getBoundingBox().maxX) / 2;
                 int medianZ = (structurecomponent.getBoundingBox().minZ + structurecomponent.getBoundingBox().maxZ) / 2;
                 int rangeX = structurecomponent.getBoundingBox().maxX - structurecomponent.getBoundingBox().minX;
@@ -497,6 +525,64 @@ public class StructureVillageVN
     */
     
     /**
+     * The area straight across the road from a piece whose front-left corner is x, y, z.
+     */
+    public static StructureBoundingBox getOtherSideOfRoadBox(int x, int y, int z, int width, int height, int depth, int horizIndex)
+    {
+    	// Modes 1 and 2 build toward negative X and Z, so "across the road" is a positive offset for them
+    	int roadOffset = horizIndex==1 || horizIndex==2 ? Reference.STREET_WIDTH+depth : -Reference.STREET_WIDTH-depth;
+    	return StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, roadOffset, width, height, depth, horizIndex);
+    }
+    
+    /** Marks a piece as also building on the other side of the road. */
+    public static <T extends VNComponent> T withOtherSide(T piece, StructureBoundingBox otherSideBox)
+    {
+    	piece.otherSideBox = otherSideBox;
+    	return piece;
+    }
+    
+    /** The box of a piece, together with its part on the other side of the road if it has one. */
+    public static StructureBoundingBox getBuildArea(StructureComponent component)
+    {
+    	StructureBoundingBox area = new StructureBoundingBox(component.getBoundingBox());
+    	if (component instanceof VNComponent && ((VNComponent)component).otherSideBox != null) {area.expandTo(((VNComponent)component).otherSideBox);}
+    	return area;
+    }
+    
+    /** The box grown sideways, at any height. */
+    public static StructureBoundingBox expandBB(StructureBoundingBox box, int amount)
+    {
+    	return new StructureBoundingBox(box.minX-amount, box.minZ-amount, box.maxX+amount, box.maxZ+amount);
+    }
+    
+    /** Any piece except roads and the town centre. */
+    public static boolean isBuilding(StructureComponent component)
+    {
+    	return component instanceof StructureVillagePieces.Village
+    			&& !(component instanceof StructureVillagePieces.Road) && !(component instanceof StructureVillagePieces.Start);
+    }
+    
+    public static boolean isModBuilding(StructureComponent component)
+    {
+    	return isBuilding(component) && !(component instanceof VNComponent);
+    }
+    
+    /**
+     * Whether a new road, or a new piece, is clear of everything planned so far. Pieces themselves only check their own box.
+     * Eaves, steps and walls of buildings from other mods often stick out of their box, so those keep one block distance.
+     */
+    private static boolean isAreaFree(List<StructureComponent> components, StructureBoundingBox area, boolean isRoad, boolean keepDistance)
+    {
+    	for (StructureComponent component : components)
+    	{
+    		if (!isRoad && component instanceof StructureVillagePieces.Road) {continue;}
+    		int distance = !isRoad && (keepDistance || isModBuilding(component)) ? 1 : 0;
+    		if (expandBB(area, distance).intersectsWith(getBuildArea(component))) {return false;}
+    	}
+    	return true;
+    }
+    
+    /**
      * Pasted in from StructureVillagePieces.Path findPieceBox so that I can access it
      */
     public static StructureBoundingBox findPieceBox(StructureVillagePieces.Start start, List<StructureComponent> components, Random random, int x, int y, int z, int horizIndex)
@@ -511,7 +597,7 @@ public class StructureVillageVN
             		3, 3, i, // width, height, depth
             		horizIndex);
             
-            if (StructureComponent.findIntersecting(components, structureboundingbox) == null)
+            if (isAreaFree(components, structureboundingbox, true, false))
             {
                 return structureboundingbox;
             }
@@ -570,6 +656,13 @@ public class StructureVillageVN
     }
     
     
+    /** Tinkers' Construct islands float far above the ground, and decorations ended up on them. */
+    private static boolean isSlimeIsland(Block block)
+    {
+    	String name = Block.blockRegistry.getNameForObject(block);
+    	return name.startsWith("TConstruct:slime") || name.equals("TConstruct:liquid.slime");
+    }
+    
     /**
      * Returns the space above the topmost block that is solid or liquid. Does not count leaves or other foliage
      */
@@ -585,7 +678,7 @@ public class StructureVillageVN
         	Material material = block.getMaterial();
         	
         	// Stop and return position above the current block if it...
-        	if (
+        	if ((
         			// ... is liquid
         			material.isLiquid()
         			|| ( // or
@@ -594,7 +687,8 @@ public class StructureVillageVN
         					&& !block.isLeaves(world, posX, y, posZ) // isn't leaves
         					&& !block.isFoliage(world, posX, y, posZ) // isn't foliage
         					&& !block.isWood(world, posX, y, posZ) // isn't a log
-        					)
+        					))
+        			&& !isSlimeIsland(block)
         			)
         	{
                 return y + 1;
@@ -648,6 +742,38 @@ public class StructureVillageVN
         return FunctionsVN.medianIntArray(i, true);
     }
     
+    
+    /**
+     * Whether a building would look out of place here: on a tower or in a pit because the ground is too steep, or on water.
+     */
+    public static boolean isBadSite(World world, StructureBoundingBox box, int floorLevel, boolean allowWater)
+    {
+    	int lowest = floorLevel, highest = floorLevel;
+    	for (int x = box.minX; x <= box.maxX; ++x)
+    	{
+    		for (int z = box.minZ; z <= box.maxZ; ++z)
+    		{
+    			int y = getAboveTopmostSolidOrLiquidBlockVN(world, x, z);
+    			if (y == -1) {continue;} // This part is still being generated
+    			lowest = Math.min(lowest, y);
+    			highest = Math.max(highest, y);
+    			
+    			if (highest-lowest > MAX_SLOPE) {return true;}
+    			
+    			if (allowWater) {continue;}
+    			Material surface = world.getBlock(x, y-1, z).getMaterial();
+    			if (surface == Material.water || surface == Material.ice) {return true;}
+    		}
+    	}
+    	return false;
+    }
+    
+    /** How many blocks from its left corner a building from another mod has its door. Without an entry, the middle is used. */
+    public static int getDoorPosition(StructureComponent building, int width)
+    {
+    	Integer position = DOOR_POSITIONS.get(building.getClass().getSimpleName());
+    	return position != null ? position : width/2;
+    }
     
     /**
      * Biome-specific block replacement
@@ -1212,6 +1338,16 @@ public class StructureVillageVN
     
     public static int seaLevel = 63;
 	
+    /** Removes the plant or snow on top of the ground, because roads are only placed below air. */
+    private static void clearPlants(World world, int x, int groundY, int z)
+    {
+    	for (int y = groundY+2; y > groundY; --y)
+    	{
+    		Material material = world.getBlock(x, y, z).getMaterial();
+    		if (material != Material.air && !material.blocksMovement() && !material.isLiquid()) {world.setBlock(x, y, z, Blocks.air, 0, 2);}
+    	}
+    }
+    
     /**
      * Sets the path-specific block into the world
      * The block will get set at the ground height or posY, whichever is higher.
@@ -1232,6 +1368,7 @@ public class StructureVillageVN
     	
     	// Raise Y to be at least below sea level
     	if (surfaceY < seaLevel) {surfaceY = seaLevel-1;}
+    	int topY = surfaceY;
     	
     	do
     	{
@@ -1260,8 +1397,10 @@ public class StructureVillageVN
 				return surfaceY;
     		}
     		
-    		// Replace sand with gravel supported by cobblestone
-    		if (surfaceBlock instanceof BlockSand)
+    		// Replace sand, rock and snow with gravel supported by cobblestone
+    		boolean isBareRock = surfaceY == topY && world.isAirBlock(posX, surfaceY+1, posZ) && (surfaceBlock == Blocks.stone || surfaceBlock == Blocks.snow
+    				|| surfaceBlock == Blocks.hardened_clay || surfaceBlock == Blocks.stained_hardened_clay);
+    		if (surfaceBlock instanceof BlockSand || isBareRock)
     		{
     	    	Object[] gravel = getBiomeSpecificBlockObject(Blocks.gravel, 0, materialType, biome, disallowModSubs);
     	    	Object[] cobblestone = getBiomeSpecificBlockObject(Blocks.cobblestone, 0, materialType, biome, disallowModSubs);
@@ -2028,6 +2167,27 @@ public class StructureVillageVN
     	public String nameSuffix="";
     	public BiomeGenBase biome=null;
     	public int averageGroundLevel = -1;
+    	/** Where this piece builds across the road, or null. */
+    	public StructureBoundingBox otherSideBox = null;
+    	protected int secondLevelOffset = 0; // Height of a separately placed part, compared to averageGroundLevel
+    	
+		@Override
+		protected void func_143012_a(NBTTagCompound tagCompound)
+		{
+			super.func_143012_a(tagCompound);
+			tagCompound.setInteger("VNGroundLevel", this.averageGroundLevel);
+			if (this.otherSideBox != null) {tagCompound.setTag("VNOtherSide", this.otherSideBox.func_151535_h());}
+			tagCompound.setInteger("VNSecondLevel", this.secondLevelOffset);
+		}
+		
+		@Override
+		protected void func_143011_b(NBTTagCompound tagCompound)
+		{
+			super.func_143011_b(tagCompound);
+			if (tagCompound.hasKey("VNGroundLevel")) {this.averageGroundLevel = tagCompound.getInteger("VNGroundLevel");}
+			if (tagCompound.hasKey("VNOtherSide")) {this.otherSideBox = new StructureBoundingBox(tagCompound.getIntArray("VNOtherSide"));}
+			this.secondLevelOffset = tagCompound.getInteger("VNSecondLevel");
+		}
     	
 		@Override
 		public boolean addComponentParts(World world, Random random, StructureBoundingBox structureBB) {
@@ -2503,14 +2663,15 @@ public class StructureVillageVN
                     {
                     	// Gets ground level, so long as it's not leaves or other foliage
                         int y = getAboveTopmostSolidOrLiquidBlockVN(world, x, z) - 1;
+                        clearPlants(world, x, y, z);
                         
                         if (startPiece_reflected==null)
                         {
-                        	setPathSpecificBlock(world, FunctionsVN.MaterialType.getMaterialTemplateForBiome(world, x, z), world.getBiomeGenForCoords(x, z), false, x, y, z, true, true);
+                        	setPathSpecificBlock(world, FunctionsVN.MaterialType.getMaterialTemplateForBiome(world, x, z), world.getBiomeGenForCoords(x, z), false, x, y, z, false, true);
                         }
                         else
                         {
-                        	setPathSpecificBlock(world, ((StartVN)startPiece_reflected).materialType, startPiece_reflected.biome, ((StartVN)startPiece_reflected).disallowModSubs, x, y, z, true, true);
+                        	setPathSpecificBlock(world, ((StartVN)startPiece_reflected).materialType, startPiece_reflected.biome, ((StartVN)startPiece_reflected).disallowModSubs, x, y, z, false, true);
                         }
                     }
                 }

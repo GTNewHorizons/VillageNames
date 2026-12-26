@@ -16426,15 +16426,14 @@ public class JungleStructures
 					coordBaseMode);
 			
 			// Bounding box on the other side of the road
-			StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 
-					0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH-W_OFFSET, 
-					STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, 
-					coordBaseMode);
+			StructureBoundingBox structureBBOtherSide = StructureVillageVN.getOtherSideOfRoadBox(x, y, z, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH+W_OFFSET, coordBaseMode);
 			
+			// The constructor moves the box across the road, so remember this side
+			StructureBoundingBox structureBBThisSide = new StructureBoundingBox(structureboundingbox);
 			return canVillageGoDeeper(structureboundingbox)
 					&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
 					&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
-					? new JungleRoadAccent1(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
+					? StructureVillageVN.withOtherSide(new JungleRoadAccent1(villagePiece, componentType, random, structureboundingbox, coordBaseMode), structureBBThisSide) : null;
 		}
 		
 		
@@ -16715,15 +16714,14 @@ public class JungleStructures
 					coordBaseMode);
 			
 			// Bounding box on the other side of the road
-			StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 
-					0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH-W_OFFSET, 
-					STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, 
-					coordBaseMode);
+			StructureBoundingBox structureBBOtherSide = StructureVillageVN.getOtherSideOfRoadBox(x, y, z, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH+W_OFFSET, coordBaseMode);
             
+            // The constructor moves the box across the road, so remember this side
+            StructureBoundingBox structureBBThisSide = new StructureBoundingBox(structureboundingbox);
             return canVillageGoDeeper(structureboundingbox)
             		&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
             		&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
-            		? new JungleRoadAccent2(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
+            		? StructureVillageVN.withOtherSide(new JungleRoadAccent2(villagePiece, componentType, random, structureboundingbox, coordBaseMode), structureBBThisSide) : null;
         }
         
         
@@ -16950,7 +16948,7 @@ public class JungleStructures
         	this.placeBlockAtCurrentPosition(world, biomeChestBlock, 0, chestU, chestV, chestW, structureBB);
             world.setBlockMetadataWithNotify(this.getXWithOffset(chestU, chestW), this.getYWithOffset(chestV), this.getZWithOffset(chestU, chestW), StructureVillageVN.chooseFurnaceMeta(chestO, this.coordBaseMode), 2);
         	TileEntity te = world.getTileEntity(this.getXWithOffset(chestU, chestW), this.getYWithOffset(chestV), this.getZWithOffset(chestU, chestW));
-        	if (te instanceof IInventory)
+        	if (te instanceof IInventory && structureBB.isVecInside(te.xCoord, te.yCoord, te.zCoord))
         	{
             	ChestGenHooks chestGenHook = ChestGenHooks.getInfo(ChestLootHandler.getGenericLootForVillageType(this.villageType));
             	WeightedRandomChestContent.generateChestContents(random, chestGenHook.getItems(random), (TileEntityChest)te, chestGenHook.getCount(random));
