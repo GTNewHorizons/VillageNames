@@ -12647,8 +12647,6 @@ public class SavannaStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
         
-    	private int averageGroundLevel = -1;
-    	private int otherSideOffset = 0; // Vertical offset of the other side of the road
     	// Range of U values to check the height of the opposite side
     	private static final int OTHERSIDE_MIN_U = 1;
     	private static final int OTHERSIDE_MAX_U = 4;
@@ -12668,12 +12666,12 @@ public class SavannaStructures
         {
         	StructureBoundingBox structureboundingbox = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, 0, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             // Structure on the other side of the street
-            StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH, STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, coordBaseMode);
+            StructureBoundingBox structureBBOtherSide = StructureVillageVN.getOtherSideOfRoadBox(x, y, z, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             
             return canVillageGoDeeper(structureboundingbox)
             		&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
             		&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
-            		? new SavannaStreetSubstitute1(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
+            		? StructureVillageVN.withOtherSide(new SavannaStreetSubstitute1(villagePiece, componentType, random, structureboundingbox, coordBaseMode), structureBBOtherSide) : null;
         }
         
         
@@ -12692,7 +12690,6 @@ public class SavannaStructures
                 if (this.averageGroundLevel < 0) {return true;} // Do not construct in a void
                 
                 this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.minY - GROUND_LEVEL, 0);
-            }
         	
         	// Determine the median ground level offset of the portion to be placed on the other side of the road
         	ArrayList<Integer> otherSideRoadHeights = new ArrayList<Integer>();
@@ -12701,7 +12698,8 @@ public class SavannaStructures
         		int aboveTopLevel = StructureVillageVN.getAboveTopmostSolidOrLiquidBlockVN(world, this.getXWithOffset(i, -Reference.STREET_WIDTH-1), this.getZWithOffset(i, -Reference.STREET_WIDTH-1));
         		if (aboveTopLevel != -1) {otherSideRoadHeights.add(aboveTopLevel);}
         	}
-        	if (FunctionsVN.medianIntArray(otherSideRoadHeights, true)>0) {this.otherSideOffset = FunctionsVN.medianIntArray(otherSideRoadHeights, true)-this.averageGroundLevel;}
+        	if (FunctionsVN.medianIntArray(otherSideRoadHeights, true)>0) {this.secondLevelOffset = FunctionsVN.medianIntArray(otherSideRoadHeights, true)-this.averageGroundLevel;}
+            }
         	
         	// In the event that this village construction is resuming after being unloaded
         	// you may need to reestablish the village name/color/type info
@@ -12807,7 +12805,7 @@ public class SavannaStructures
         	// Grass Path to buttress water blocks
         	for(int[] uvw : new int[][]{
             	{2,0,-1}, {9,0,-1},
-            	{3,this.otherSideOffset,-Reference.STREET_WIDTH-0}, 
+            	{3,this.secondLevelOffset,-Reference.STREET_WIDTH-0}, 
             	})
             {
             	// Dirt foundation
@@ -12836,10 +12834,10 @@ public class SavannaStructures
             	{9,0,1, 1, 7, 0}, {9,0,2, 0, 7, 0}, 
             	{10,0,0, 0, 7, 0}, {10,0,1, 2, 7, 0}, {10,0,2, 1, 7, 0}, 
             	// Opposite side of road
-            	{1,this.otherSideOffset,-Reference.STREET_WIDTH-1, 1, 7, 0}, 
-            	{2,this.otherSideOffset,-Reference.STREET_WIDTH-1, 2, 7, 1}, {2,0,-Reference.STREET_WIDTH-2, 0, 0, 0}, 
-            	{3,this.otherSideOffset,-Reference.STREET_WIDTH-2, 0, 0, 0}, 
-            	{4,this.otherSideOffset,-Reference.STREET_WIDTH-1, 0, 0, 1}, 
+            	{1,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 1, 7, 0}, 
+            	{2,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 2, 7, 1}, {2,this.secondLevelOffset,-Reference.STREET_WIDTH-2, 0, 0, 0}, 
+            	{3,this.secondLevelOffset,-Reference.STREET_WIDTH-2, 0, 0, 0}, 
+            	{4,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 0, 0, 1}, 
             	})
             {
             	this.func_151554_b(world, biomeFillerBlock, biomeFillerMeta, uvwpmc[0], uvwpmc[1]-1, uvwpmc[2], structureBB);
@@ -12857,7 +12855,7 @@ public class SavannaStructures
             	{6,0,1}, 
             	{9,0,0}, 
             	// Other side of road
-            	{3,this.otherSideOffset,-Reference.STREET_WIDTH-1}, 
+            	{3,this.secondLevelOffset,-Reference.STREET_WIDTH-1}, 
             	})
             {
             	this.func_151554_b(world, biomeFillerBlock, biomeFillerMeta, uvw[0], uvw[1]-1, uvw[2], structureBB);
@@ -12903,8 +12901,6 @@ public class SavannaStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
         
-    	private int averageGroundLevel = -1;
-    	private int otherSideOffset = 0; // Vertical offset of the other side of the road
     	// Range of U values to check the height of the opposite side
     	private static final int OTHERSIDE_MIN_U = 1;
     	private static final int OTHERSIDE_MAX_U = 11;
@@ -12924,12 +12920,12 @@ public class SavannaStructures
         {
         	StructureBoundingBox structureboundingbox = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, 0, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             // Structure on the other side of the street
-            StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH, STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, coordBaseMode);
+            StructureBoundingBox structureBBOtherSide = StructureVillageVN.getOtherSideOfRoadBox(x, y, z, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
             
             return canVillageGoDeeper(structureboundingbox)
             		&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
             		&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
-            		? new SavannaStreetSubstitute2(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
+            		? StructureVillageVN.withOtherSide(new SavannaStreetSubstitute2(villagePiece, componentType, random, structureboundingbox, coordBaseMode), structureBBOtherSide) : null;
         }
         
         
@@ -12948,7 +12944,6 @@ public class SavannaStructures
                 if (this.averageGroundLevel < 0) {return true;} // Do not construct in a void
                 
                 this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.minY - GROUND_LEVEL, 0);
-            }
         	
         	// Determine the median ground level offset of the portion to be placed on the other side of the road
         	ArrayList<Integer> otherSideRoadHeights = new ArrayList<Integer>();
@@ -12957,7 +12952,8 @@ public class SavannaStructures
         		int aboveTopLevel = StructureVillageVN.getAboveTopmostSolidOrLiquidBlockVN(world, this.getXWithOffset(i, -Reference.STREET_WIDTH-1), this.getZWithOffset(i, -Reference.STREET_WIDTH-1));
         		if (aboveTopLevel != -1) {otherSideRoadHeights.add(aboveTopLevel);}
         	}
-        	if (FunctionsVN.medianIntArray(otherSideRoadHeights, true)>0) {this.otherSideOffset = FunctionsVN.medianIntArray(otherSideRoadHeights, true)-this.averageGroundLevel;}
+        	if (FunctionsVN.medianIntArray(otherSideRoadHeights, true)>0) {this.secondLevelOffset = FunctionsVN.medianIntArray(otherSideRoadHeights, true)-this.averageGroundLevel;}
+            }
         	
         	// In the event that this village construction is resuming after being unloaded
         	// you may need to reestablish the village name/color/type info
@@ -13077,8 +13073,8 @@ public class SavannaStructures
             // Grass Path to buttress water blocks
             for(int[] uvw : new int[][]{
             	{2,0,-1}, 
-            	{6,this.otherSideOffset,-Reference.STREET_WIDTH-0}, 
-            	{9,this.otherSideOffset,-Reference.STREET_WIDTH-0}, 
+            	{6,this.secondLevelOffset,-Reference.STREET_WIDTH-0}, 
+            	{9,this.secondLevelOffset,-Reference.STREET_WIDTH-0}, 
             	})
             {
             	// Dirt foundation
@@ -13109,17 +13105,17 @@ public class SavannaStructures
             	{11,0,0, 0, 7, 1}, {11,0,1, 2, 7, 1}, {11,0,3, 0, 7, 0}, {11,0,4, 0, 7, 0}, 
             	{12,0,0, 1, 7, 0}, {12,0,1, 0, 7, 0}, {12,0,2, 2, 7, 0}, {12,0,3, 0, 7, 0}, 
             	// Opposite side of road
-            	{1,this.otherSideOffset,-Reference.STREET_WIDTH-1, 1, 7, 0}, 
-            	{2,this.otherSideOffset,-Reference.STREET_WIDTH-1, 1, 7, 1}, {2,this.otherSideOffset,-Reference.STREET_WIDTH-2, 0, 7, 1}, 
-            	{3,this.otherSideOffset,-Reference.STREET_WIDTH-1, 1, 7, 0}, {3,this.otherSideOffset,-Reference.STREET_WIDTH-3, 0, 7, 0}, 
-            	{4,this.otherSideOffset,-Reference.STREET_WIDTH-1, 0, 7, 0}, {4,this.otherSideOffset,-Reference.STREET_WIDTH-2, 0, 7, 0}, 
-            	{5,this.otherSideOffset,-Reference.STREET_WIDTH-1, 1, 7, 1}, {5,this.otherSideOffset,-Reference.STREET_WIDTH-2, 0, 7, 1}, {5,this.otherSideOffset,-Reference.STREET_WIDTH-3, 0, 7, 1}, 
-            	{6,this.otherSideOffset,-Reference.STREET_WIDTH-2, 0, 7, 0}, 
-            	{7,this.otherSideOffset,-Reference.STREET_WIDTH-1, 0, 7, 0}, {7,this.otherSideOffset,-Reference.STREET_WIDTH-2, 0, 7, 0}, 
-            	{8,this.otherSideOffset,-Reference.STREET_WIDTH-1, 1, 7, 0}, {8,this.otherSideOffset,-Reference.STREET_WIDTH-2, 1, 7, 0}, {8,this.otherSideOffset,-Reference.STREET_WIDTH-3, 0, 7, 0}, 
-            	{9,this.otherSideOffset,-Reference.STREET_WIDTH-2, 1, 7, 0}, 
-            	{10,this.otherSideOffset,-Reference.STREET_WIDTH-1, 0, 7, 0}, 
-            	{11,this.otherSideOffset,-Reference.STREET_WIDTH-1, 0, 7, 0}, 
+            	{1,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 1, 7, 0}, 
+            	{2,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 1, 7, 1}, {2,this.secondLevelOffset,-Reference.STREET_WIDTH-2, 0, 7, 1}, 
+            	{3,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 1, 7, 0}, {3,this.secondLevelOffset,-Reference.STREET_WIDTH-3, 0, 7, 0}, 
+            	{4,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 0, 7, 0}, {4,this.secondLevelOffset,-Reference.STREET_WIDTH-2, 0, 7, 0}, 
+            	{5,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 1, 7, 1}, {5,this.secondLevelOffset,-Reference.STREET_WIDTH-2, 0, 7, 1}, {5,this.secondLevelOffset,-Reference.STREET_WIDTH-3, 0, 7, 1}, 
+            	{6,this.secondLevelOffset,-Reference.STREET_WIDTH-2, 0, 7, 0}, 
+            	{7,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 0, 7, 0}, {7,this.secondLevelOffset,-Reference.STREET_WIDTH-2, 0, 7, 0}, 
+            	{8,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 1, 7, 0}, {8,this.secondLevelOffset,-Reference.STREET_WIDTH-2, 1, 7, 0}, {8,this.secondLevelOffset,-Reference.STREET_WIDTH-3, 0, 7, 0}, 
+            	{9,this.secondLevelOffset,-Reference.STREET_WIDTH-2, 1, 7, 0}, 
+            	{10,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 0, 7, 0}, 
+            	{11,this.secondLevelOffset,-Reference.STREET_WIDTH-1, 0, 7, 0}, 
             	})
             {
             	this.func_151554_b(world, biomeFillerBlock, biomeFillerMeta, uvwpmc[0], uvwpmc[1]-1, uvwpmc[2], structureBB);
@@ -13137,9 +13133,9 @@ public class SavannaStructures
             	{8,0,1}, 
             	{11,0,2}, 
             	// Other side of road
-            	{3,this.otherSideOffset,-Reference.STREET_WIDTH-2}, 
-            	{6,this.otherSideOffset,-Reference.STREET_WIDTH-1}, 
-            	{9,this.otherSideOffset,-Reference.STREET_WIDTH-1}, 
+            	{3,this.secondLevelOffset,-Reference.STREET_WIDTH-2}, 
+            	{6,this.secondLevelOffset,-Reference.STREET_WIDTH-1}, 
+            	{9,this.secondLevelOffset,-Reference.STREET_WIDTH-1}, 
             	})
             {
             	this.func_151554_b(world, biomeFillerBlock, biomeFillerMeta, uvw[0], uvw[1]-1, uvw[2], structureBB);
@@ -13186,8 +13182,6 @@ public class SavannaStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
         
-    	private int averageGroundLevel = -1;
-    	private int farmGroundLevel = 0;
     	
         public SavannaStreetSubstitute3() {}
 
@@ -13203,12 +13197,9 @@ public class SavannaStructures
         public static SavannaStreetSubstitute3 buildComponent(StartVN villagePiece, List pieces, Random random, int x, int y, int z, int coordBaseMode, int componentType)
         {
         	StructureBoundingBox structureboundingbox = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, 0, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
-            // Structure on the other side of the street
-            StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH, STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, coordBaseMode);
             
             return canVillageGoDeeper(structureboundingbox)
             		&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
-            		&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
             		? new SavannaStreetSubstitute3(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
         }
         
@@ -13228,7 +13219,6 @@ public class SavannaStructures
                 if (this.averageGroundLevel < 0) {return true;} // Do not construct in a void
                 
                 this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.minY - GROUND_LEVEL, 0);
-            }
         	
         	// Determine the median ground level offset of the portion to be placed on the other side of the road
         	ArrayList<Integer> otherSideRoadHeights = new ArrayList<Integer>();
@@ -13242,7 +13232,8 @@ public class SavannaStructures
         		int aboveTopLevel = StructureVillageVN.getAboveTopmostSolidOrLiquidBlockVN(world, this.getXWithOffset(uw[0], uw[1]), this.getZWithOffset(uw[0], uw[1]));
         		if (aboveTopLevel != -1) {otherSideRoadHeights.add(aboveTopLevel);}
         	}
-        	if (FunctionsVN.medianIntArray(otherSideRoadHeights, true)>0) {this.farmGroundLevel = FunctionsVN.medianIntArray(otherSideRoadHeights, true)-this.averageGroundLevel;}
+        	if (FunctionsVN.medianIntArray(otherSideRoadHeights, true)>0) {this.secondLevelOffset = FunctionsVN.medianIntArray(otherSideRoadHeights, true)-this.averageGroundLevel;}
+            }
         	
         	// In the event that this village construction is resuming after being unloaded
         	// you may need to reestablish the village name/color/type info
@@ -13272,10 +13263,10 @@ public class SavannaStructures
             	// u,v,w, crop progress, farmland moist (7) or dry (0), crop (0:wheat, 1:melon)
             	
             	// This side of road
-            	{0,this.farmGroundLevel,4, 0, 0, 0}, 
-            	{1,this.farmGroundLevel,3, 0, 7, 0}, {1,this.farmGroundLevel,4, 0, 0, 0}, {1,this.farmGroundLevel,5, 0, 7, 0}, 
-            	{2,this.farmGroundLevel,3, 0, 7, 0}, {2,this.farmGroundLevel,5, 0, 0, 0}, 
-            	{3,this.farmGroundLevel,4, 1, 7, 0}, {3,this.farmGroundLevel,5, 0, 7, 0}, 
+            	{0,this.secondLevelOffset,4, 0, 0, 0}, 
+            	{1,this.secondLevelOffset,3, 0, 7, 0}, {1,this.secondLevelOffset,4, 0, 0, 0}, {1,this.secondLevelOffset,5, 0, 7, 0}, 
+            	{2,this.secondLevelOffset,3, 0, 7, 0}, {2,this.secondLevelOffset,5, 0, 0, 0}, 
+            	{3,this.secondLevelOffset,4, 1, 7, 0}, {3,this.secondLevelOffset,5, 0, 7, 0}, 
             	})
             {
             	this.func_151554_b(world, biomeFillerBlock, biomeFillerMeta, uvwpmc[0], uvwpmc[1]-1, uvwpmc[2], structureBB);
@@ -13288,7 +13279,7 @@ public class SavannaStructures
             // Water with dirt foundation
             for(int[] uvw : new int[][]{
             	// This side of road
-            	{2,this.farmGroundLevel,4}, 
+            	{2,this.secondLevelOffset,4}, 
             	})
             {
             	this.func_151554_b(world, biomeFillerBlock, biomeFillerMeta, uvw[0], uvw[1]-1, uvw[2], structureBB);
@@ -13343,7 +13334,6 @@ public class SavannaStructures
     	private static final int INCREASE_MIN_W = 0;
     	private static final int DECREASE_MAX_W = 0;
         
-    	private int averageGroundLevel = -1;
     	
         public SavannaStreetSubstitute4() {}
 
@@ -13359,12 +13349,9 @@ public class SavannaStructures
         public static SavannaStreetSubstitute4 buildComponent(StartVN villagePiece, List pieces, Random random, int x, int y, int z, int coordBaseMode, int componentType)
         {
         	StructureBoundingBox structureboundingbox = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, 0, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH, coordBaseMode);
-            // Structure on the other side of the street
-            StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH, STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, coordBaseMode);
             
             return canVillageGoDeeper(structureboundingbox)
             		&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
-            		&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
             		? new SavannaStreetSubstitute4(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
         }
         

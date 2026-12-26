@@ -9,6 +9,7 @@ import java.util.Random;
 
 import astrotibs.villagenames.config.GeneralConfig;
 import astrotibs.villagenames.config.village.VillageGeneratorConfigHandler;
+import astrotibs.villagenames.mixins.early.AccessorStructureVillagePiecesVillage;
 import astrotibs.villagenames.utility.FunctionsVN;
 import astrotibs.villagenames.utility.LogHelper;
 import astrotibs.villagenames.utility.Reference;
@@ -28,6 +29,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.biome.WorldChunkManager;
 import net.minecraft.world.gen.structure.MapGenVillage;
+import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.StructureComponent;
 import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.gen.structure.StructureVillagePieces;
@@ -184,6 +186,8 @@ public class MapGenVillageVN extends MapGenVillage
     {
         /** well ... thats what it does */
         private boolean hasMoreThanTwoComponents;
+        /** False for villages planned by an older version, which are finished the way they were started. */
+        private boolean measuresSites = true;
         
         public Start() {}
 
@@ -445,6 +449,30 @@ public class MapGenVillageVN extends MapGenVillage
         }
 
         /**
+         * Like vanilla, but pieces also build in the chunks that only their part across the road touches, and buildings with
+         * a bad site are left out.
+         */
+        @Override
+        public void generateStructure(World world, Random random, StructureBoundingBox chunkBox)
+        {
+            if (!this.measuresSites) {super.generateStructure(world, random, chunkBox); return;}
+            
+            for (StructureComponent component : this.components)
+            {
+                if (!StructureVillageVN.getBuildArea(component).intersectsWith(chunkBox)) {continue;}
+                if (StructureVillageVN.isBuilding(component) && ((AccessorStructureVillagePiecesVillage)component).invokeGetAverageGroundLevel(world, chunkBox) < 0) {continue;}
+                component.addComponentParts(world, random, chunkBox);
+            }
+        }
+
+        @Override
+        protected void updateBoundingBox()
+        {
+            super.updateBoundingBox();
+            for (StructureComponent component : this.components) {this.boundingBox.expandTo(StructureVillageVN.getBuildArea(component));}
+        }
+
+        /**
          * currently only defined for Villages, returns true if Village has more than 2 non-road components
          */
         @Override
@@ -459,6 +487,7 @@ public class MapGenVillageVN extends MapGenVillage
         {
             super.func_143022_a(p_143022_1_);
             p_143022_1_.setBoolean("Valid", this.hasMoreThanTwoComponents);
+            p_143022_1_.setBoolean("VNMeasuresSites", this.measuresSites);
         }
         
         // Presumably for reading the "Valid" tag
@@ -467,6 +496,7 @@ public class MapGenVillageVN extends MapGenVillage
         {
             super.func_143017_b(p_143017_1_);
             this.hasMoreThanTwoComponents = p_143017_1_.getBoolean("Valid");
+            this.measuresSites = p_143017_1_.getBoolean("VNMeasuresSites");
         }
     }
 }

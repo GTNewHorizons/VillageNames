@@ -14171,15 +14171,14 @@ public class SwampStructures
 					coordBaseMode);
 			
 			// Bounding box on the other side of the road
-			StructureBoundingBox structureBBOtherSide = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 
-					0, -16, -Reference.STREET_WIDTH-1-STRUCTURE_DEPTH-W_OFFSET, 
-					STRUCTURE_WIDTH, STRUCTURE_HEIGHT+16, -Reference.STREET_WIDTH-1, 
-					coordBaseMode);
+			StructureBoundingBox structureBBOtherSide = StructureVillageVN.getOtherSideOfRoadBox(x, y, z, STRUCTURE_WIDTH, STRUCTURE_HEIGHT, STRUCTURE_DEPTH+W_OFFSET, coordBaseMode);
             
+            // The constructor moves the box across the road, so remember this side
+            StructureBoundingBox structureBBThisSide = new StructureBoundingBox(structureboundingbox);
             return canVillageGoDeeper(structureboundingbox)
             		&& StructureComponent.findIntersecting(pieces, structureboundingbox) == null
             		&& StructureComponent.findIntersecting(pieces, structureBBOtherSide) == null
-            		? new SwampRoadAccent(villagePiece, componentType, random, structureboundingbox, coordBaseMode) : null;
+            		? StructureVillageVN.withOtherSide(new SwampRoadAccent(villagePiece, componentType, random, structureboundingbox, coordBaseMode), structureBBThisSide) : null;
         }
         
         
